@@ -3,6 +3,7 @@ const ctx = canvas.getContext('2d');
 const ui = document.getElementById('ui');
 
 const HEAD_SIZE = 48;
+const SHAKE_DISTANCE = 3;
 const GRID_SPACING = 80;
 const TARGET_TAPS = 50;
 const EXPLOSION_RADIUS = HEAD_SIZE * 2.2;
@@ -148,8 +149,8 @@ class Head {
 
     update() {
         if (scareTimer > 0 && !reducedMotion) {
-            this.x = this.baseX + (Math.random() * 6 - 3);
-            this.y = this.baseY + (Math.random() * 6 - 3);
+            this.x = this.baseX + (Math.random() * 2 - 1) * SHAKE_DISTANCE;
+            this.y = this.baseY + (Math.random() * 2 - 1) * SHAKE_DISTANCE;
         } else {
             this.x = this.baseX;
             this.y = this.baseY;
@@ -351,8 +352,11 @@ function createGrid() {
     const area = canvas.width * canvas.height;
     const densityBoost = Math.sqrt(area / (TARGET_TAPS * 1.4));
     const spacing = Math.min(GRID_SPACING, densityBoost);
-    const cols = Math.ceil(canvas.width / spacing);
-    const rows = Math.ceil(canvas.height / spacing);
+    // At 45 degrees the padded sprite spans its full diagonal. Reserve
+    // that space plus the scare animation's travel before centering the grid.
+    const footprint = Math.ceil((HEAD_SIZE + 2 * SPRITE_PAD / SPRITE_SCALE) * Math.SQRT2 + 2 * SHAKE_DISTANCE);
+    const cols = Math.floor((canvas.width - footprint) / spacing) + 1;
+    const rows = Math.floor((canvas.height - footprint) / spacing) + 1;
 
     const offsetX = (canvas.width - (cols * spacing)) / 2 + (spacing / 2) - (HEAD_SIZE / 2);
     const offsetY = (canvas.height - (rows * spacing)) / 2 + (spacing / 2) - (HEAD_SIZE / 2);
@@ -362,12 +366,18 @@ function createGrid() {
             const x = offsetX + c * spacing;
             const y = offsetY + r * spacing;
 
-            if (x > -spacing && x < canvas.width && y > -spacing && y < canvas.height) {
-                const overlapsContent = protectedRects.some(rect =>
-                    x < rect.right && x + HEAD_SIZE > rect.left &&
-                    y < rect.bottom && y + HEAD_SIZE > rect.top);
-                if (!overlapsContent) heads.push(new Head(x, y));
-            }
+            const overlapsContent = protectedRects.some(rect =>
+                x < rect.right && x + HEAD_SIZE > rect.left &&
+                y < rect.bottom && y + HEAD_SIZE > rect.top);
+            if (!overlapsContent) heads.push(new Head(x, y));
+        }
+    }
+
+    // Short phones can fit one complete row above the title without
+    // the extra desktop content gutter.
+    if (!heads.length && heroRect.top - canvasRect.top >= footprint) {
+        for (let c = 0; c < cols; c++) {
+            heads.push(new Head(offsetX + c * spacing, (footprint - HEAD_SIZE) / 2));
         }
     }
 

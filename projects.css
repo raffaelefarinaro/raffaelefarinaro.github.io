@@ -78,7 +78,36 @@ a.project-card:hover {
     border: 2px solid #8ff0aa;
     box-shadow: 2px 2px 0 #000;
 }
-#work { border-top: 2px solid #8098d2; }
+#work, #publications { border-top: 2px solid #8098d2; }
+#publications h2 { line-height: 1.6; text-wrap: balance; font-size: clamp(17px, 3.8vw, 24px); }
+.publication-year {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr) 132px;
+    gap: 32px;
+    padding: 32px 0;
+    font: 16px/1.6 system-ui, sans-serif;
+    color: var(--muted-color);
+    text-wrap: pretty;
+}
+.publication-year + .publication-year { border-top: 1px solid #8098d2; }
+.publication-year h3 {
+    margin: 4px 0 0;
+    font: 17px/1.5 'Press Start 2P', monospace;
+    color: var(--accent-color);
+}
+.publication-year h4 { margin: 0; font-size: 21px; line-height: 1.4; color: white; }
+.publication-year p { margin: 8px 0 0; }
+.publication-year p + h4 { margin-top: 28px; }
+.publication-year a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.publication-year a:hover, .publication-year a:focus-visible { color: var(--accent-color); }
+.publication-year img { width: 100%; height: auto; padding: 6px; background: white; }
+@media (max-width: 760px) {
+    .publication-year { grid-template-columns: 1fr 92px; gap: 20px; }
+    .publication-year div { grid-column: 1 / -1; }
+    .publication-year img { grid-area: 1 / 2; width: 72px; justify-self: end; }
+    .publication-year h3 { align-self: center; }
+    .publication-year h4 { font-size: 19px; }
+}
 .section-intro {
     font: 18px/1.7 system-ui, sans-serif;
     color: var(--muted-color);
