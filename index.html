@@ -8,22 +8,38 @@
 	<meta name="description" content="Senior PM in computer vision and GenAI. I build the AI-native products I manage: agent skills, agentic pipelines, and the AI operating layer I run my own work on.">
 	<link rel="icon" href="assets/face_scared.png" type="image/png">
 	<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="assets/css/style.css?v=6">
-	<link rel="stylesheet" href="projects.css?v=13">
+	<link rel="stylesheet" href="assets/css/style.css?v=23">
+	<link rel="stylesheet" href="projects.css?v=18">
+	<script>
+		// Phones open on the landing alone. A shared section link still goes
+		// straight to its section, but a reload always returns to the landing.
+		(function () {
+			var nav = performance.getEntriesByType('navigation')[0];
+			if (location.hash && nav && nav.type === 'navigate') return;
+			document.documentElement.classList.add('landing-only');
+			if (!matchMedia('(max-width: 600px)').matches) return;
+			history.scrollRestoration = 'manual';
+			if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+		})();
+	</script>
 </head>
 
 <body>
 
 	<main>
 	<header id="pixel-site">
+		<canvas id="pixel-texture" aria-hidden="true"></canvas>
 		<div class="hero-content">
+		<div class="mobile-face-wrap">
+			<div id="mobile-face" aria-hidden="true"></div>
+		</div>
 		<h1>RAFFAELE FARINARO</h1>
 		<p>SENIOR PRODUCT MANAGER | APPLIED AI | CREATOR<br>Turning ideas into pixels.</p>
 
 		<nav class="link-container" aria-label="Main navigation">
 			<a href="#projects" class="pixel-btn" id="projects-btn">PROJECTS</a>
 			<a href="#work" class="pixel-btn" id="work-btn">WORK</a>
-			<a href="mailto:raffaelefarinaro@gmail.com" class="pixel-btn">CONTACT</a>
+			<a href="#contact" class="pixel-btn">CONTACT</a>
 			<a href="https://www.linkedin.com/in/raffaele-farinaro/" target="_blank" rel="noopener" class="pixel-btn secondary-btn">LINKEDIN</a>
 			<a href="assets/resume.pdf" target="_blank" rel="noopener" class="pixel-btn secondary-btn">CV</a>
 			<a href="https://github.com/raffaelefarinaro" target="_blank" rel="noopener" class="pixel-btn secondary-btn">GITHUB</a>
@@ -31,6 +47,7 @@
 
 		<div class="game-hint">PSST... THE FACES ARE SLICEABLE</div>
 		</div>
+		<a id="mobile-scroll" href="#projects" aria-label="Open the rest of the website"><svg width="20" height="20" viewBox="0 0 10 10" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h2v5h3v1H8v1H7v1H6v1H4V8H3V7H2V6H1V5h3z"/></svg></a>
 	</header>
 
 	<section id="projects" class="projects-section">
@@ -113,6 +130,7 @@
 
 		<div class="work-more">
 			<a href="https://www.scandit.com/authors/raffaele-farinaro/" target="_blank" rel="noopener" class="pixel-btn">ALL WRITING &rarr;</a>
+			<a href="#publications" class="pixel-btn secondary-btn">PUBLICATIONS &darr;</a>
 		</div>
 	</section>
 
@@ -128,7 +146,6 @@
 				<p>US 12,079,673 B2 &middot; Co-inventor &middot; Scandit</p>
 				<a href="https://patents.google.com/patent/EP4537294A1/en">European application EP 4537294 A1</a>
 			</div>
-			<img src="assets/US12175327.png" width="278" height="360" loading="lazy" alt="Drawing from US 12,175,327 showing a phone camera aimed at shelf barcodes">
 		</div>
 
 		<div class="publication-year">
@@ -147,7 +164,17 @@
 				<p>EdiSES &middot; ISBN 9788879598996</p>
 				<p>A collection of solved quantum physics exams, co-authored with Franco Ciccacci and Andrea Benfenati at Politecnico di Milano.</p>
 			</div>
-			<img src="assets/quantum-physics.jpg" width="174" height="240" loading="lazy" alt="Italian edition of Introduzione alla Fisica dei Quanti">
+		</div>
+	</section>
+
+	<section id="contact" class="projects-section" aria-labelledby="contact-title">
+		<h2 id="contact-title">CONTACT</h2>
+		<p>Working on computer vision, AI tools or language learning? I&rsquo;d love to hear what you&rsquo;re building.</p>
+		<div class="contact-links">
+			<a href="mailto:raffaelefarinaro@gmail.com">EMAIL</a>
+			<a href="https://www.linkedin.com/in/raffaele-farinaro/" target="_blank" rel="noopener">LINKEDIN</a>
+			<a href="assets/resume.pdf" target="_blank" rel="noopener">CV</a>
+			<a href="https://github.com/raffaelefarinaro" target="_blank" rel="noopener">GITHUB</a>
 		</div>
 	</section>
 	</main>
@@ -165,9 +192,10 @@
 
 	<div id="ui">THEY ARE WATCHING...<br>TAP TO ELIMINATE</div>
 
-	<script src="assets/js/script.js?v=12"></script>
+	<script src="assets/js/texture.js?v=2"></script>
+	<script src="assets/js/script.js?v=29"></script>
 	<script src="projects.js?v=4"></script>
-	<script src="nuke.js?v=9"></script>
+	<script src="nuke.js?v=13"></script>
 
 </body>
 

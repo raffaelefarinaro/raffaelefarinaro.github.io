@@ -1,12 +1,12 @@
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 const ui = document.getElementById('ui');
+const hero = document.getElementById('pixel-site');
 
 const HEAD_SIZE = 48;
 const SHAKE_DISTANCE = 3;
 const GRID_SPACING = 80;
 const TARGET_TAPS = 50;
-const EXPLOSION_RADIUS = HEAD_SIZE * 2.2;
 
 let heads = [];
 let particles = [];
@@ -139,8 +139,8 @@ function playSliceSound() {
     } catch (e) { }
 }
 class Head {
-    constructor(x, y) {
-        this.size = HEAD_SIZE;
+    constructor(x, y, size = HEAD_SIZE) {
+        this.size = size;
         this.x = x;
         this.y = y;
         this.baseX = x;
@@ -168,8 +168,9 @@ class Head {
         ctx.translate(cx, cy);
         ctx.rotate(angle);
 
-        const img = (scareTimer > 0) ? scaredImage : headImage;
-        const sprite = (scareTimer > 0) ? scaredSprite : headSprite;
+        const useScared = scareTimer > 0 || isMobileLayout();
+        const img = useScared ? scaredImage : headImage;
+        const sprite = useScared ? scaredSprite : headSprite;
         if (img.complete) {
             // Pre-baked rim sprite: no per-frame shadow blur (much faster in Chrome).
             ctx.imageSmoothingEnabled = false;
@@ -291,7 +292,8 @@ class SlicePiece {
     }
 
     draw() {
-        const img = (scareTimer > 0) ? scaredImage : headImage;
+        const useScared = scareTimer > 0 || isMobileLayout();
+        const img = useScared ? scaredImage : headImage;
         if (!img.complete) return;
 
         ctx.save();
@@ -311,7 +313,7 @@ class SlicePiece {
         ctx.rotate(-sliceAngleRel);
 
         ctx.imageSmoothingEnabled = false;
-        const sprite = (scareTimer > 0) ? scaredSprite : headSprite;
+        const sprite = useScared ? scaredSprite : headSprite;
         if (sprite) {
             const pad = sprite.pad / SPRITE_SCALE;
             const draw = this.size + pad * 2;
@@ -323,6 +325,27 @@ class SlicePiece {
         ctx.restore();
         ctx.globalAlpha = 1.0;
     }
+}
+
+let mobileRespawnTimer = null;
+
+function isMobileLayout() {
+    return window.matchMedia('(max-width: 600px)').matches;
+}
+
+function scheduleMobileRespawn(delay = 1700) {
+    if (mobileRespawnTimer) return;
+    mobileRespawnTimer = setTimeout(() => {
+        mobileRespawnTimer = null;
+        if (isUnlocked || !isMobileLayout()) return;
+        pointerDown = false;
+        touchStart = null;
+        particles = [];
+        clickEffects = [];
+        slices = [];
+        cursorTrail = [];
+        createGrid();
+    }, delay);
 }
 
 function init() {
@@ -337,13 +360,31 @@ function init() {
     });
 }
 
+function spriteFootprint(size) {
+    return Math.ceil((size + 2 * SPRITE_PAD / SPRITE_SCALE) * Math.SQRT2 + 2 * SHAKE_DISTANCE);
+}
+
 function createGrid() {
     if (isUnlocked) return;
 
     heads = [];
     const heroRect = document.querySelector('.hero-content').getBoundingClientRect();
     const canvasRect = canvas.getBoundingClientRect();
-    const protectedRects = [heroRect, ui.getBoundingClientRect()].map(rect => ({
+    const uiRect = ui.getBoundingClientRect();
+    if (isMobileLayout()) {
+        const slot = document.getElementById('mobile-face');
+        const slotRect = slot.getBoundingClientRect();
+        const size = Math.round(slotRect.width);
+        const x = slotRect.left - canvasRect.left;
+        const y = slotRect.top - canvasRect.top;
+        heads.push(new Head(x, y, size));
+        mouse.x = x + size / 2;
+        mouse.y = y + size / 2;
+        prevMouse.x = mouse.x;
+        prevMouse.y = mouse.y;
+        return;
+    }
+    const protectedRects = [heroRect, uiRect].map(rect => ({
         left: rect.left - canvasRect.left - 32,
         right: rect.right - canvasRect.left + 32,
         top: rect.top - canvasRect.top - 32,
@@ -354,7 +395,7 @@ function createGrid() {
     const spacing = Math.min(GRID_SPACING, densityBoost);
     // At 45 degrees the padded sprite spans its full diagonal. Reserve
     // that space plus the scare animation's travel before centering the grid.
-    const footprint = Math.ceil((HEAD_SIZE + 2 * SPRITE_PAD / SPRITE_SCALE) * Math.SQRT2 + 2 * SHAKE_DISTANCE);
+    const footprint = spriteFootprint(HEAD_SIZE);
     const cols = Math.floor((canvas.width - footprint) / spacing) + 1;
     const rows = Math.floor((canvas.height - footprint) / spacing) + 1;
 
@@ -373,22 +414,16 @@ function createGrid() {
         }
     }
 
-    // Short phones can fit one complete row above the title without
-    // the extra desktop content gutter.
-    if (!heads.length && heroRect.top - canvasRect.top >= footprint) {
-        for (let c = 0; c < cols; c++) {
-            heads.push(new Head(offsetX + c * spacing, (footprint - HEAD_SIZE) / 2));
-        }
-    }
-
     // Slight delay to ensure DOM is ready for updateButtonPositions if called early
     setTimeout(updateButtonPositions, 100);
 }
 
 function resize() {
+    // Phones fire resize whenever the address bar moves; ignore those.
+    if (canvas.width === hero.clientWidth && canvas.height === hero.offsetHeight) return;
     // Match the page's content width, excluding the vertical scrollbar.
-    canvas.width = document.getElementById('pixel-site').clientWidth;
-    canvas.height = document.getElementById('pixel-site').offsetHeight;
+    canvas.width = hero.clientWidth;
+    canvas.height = hero.offsetHeight;
     updateButtonPositions();
     if (!isUnlocked) createGrid();
 }
@@ -490,7 +525,7 @@ function animate() {
         }
     }
 
-    if (!reducedMotion) drawCursor();
+    if (!reducedMotion && !isMobileLayout()) drawCursor();
 
     requestAnimationFrame(animate);
 }
@@ -502,8 +537,11 @@ function handleInput(e, isClick) {
 
     if (e.type === 'touchend') {
         // For touchend, use changedTouches because touches is empty
-        cx = e.changedTouches[0].clientX;
-        cy = e.changedTouches[0].clientY;
+        const touch = e.changedTouches[0];
+        if (!touchStart || !touchStart.onFace) return;
+        if (Math.hypot(touch.clientX - touchStart.clientX, touch.clientY - touchStart.clientY) > SWIPE_THRESHOLD) return;
+        cx = touch.clientX;
+        cy = touch.clientY;
     } else if (e.type.includes('touch')) {
         // touchstart / touchmove
         cx = e.touches[0].clientX;
@@ -528,8 +566,9 @@ function handleInput(e, isClick) {
         if (hadSliceSinceDown) {
             return;
         }
-        // Prevent default on touchend to avoid ghost mouse clicks
-        if (e.type === 'touchend') {
+        // Prevent synthesized mouse clicks, but never call preventDefault on
+        // a touchend the browser marked non-cancelable during scrolling.
+        if (e.type === 'touchend' && e.cancelable) {
             e.preventDefault();
         }
 
@@ -550,11 +589,12 @@ function handleInput(e, isClick) {
     if (pointerDown && !isClick && !isUnlocked) {
         let allowSlice = true;
         if (e.type.includes('touch')) {
-            if (!touchStart) {
+            if (!touchStart || !touchStart.onFace) {
                 allowSlice = false;
             } else {
-                const distFromStart = Math.hypot(mouse.x - touchStart.x, mouse.y - touchStart.y);
-                if (distFromStart < SWIPE_THRESHOLD) {
+                const dxStart = mouse.x - touchStart.x;
+                const dyStart = mouse.y - touchStart.y;
+                if (Math.hypot(dxStart, dyStart) < SWIPE_THRESHOLD || Math.abs(dyStart) > Math.abs(dxStart)) {
                     allowSlice = false;
                 }
             }
@@ -584,6 +624,10 @@ function handleInput(e, isClick) {
 
 function checkWinCondition() {
     if (heads.length === 0) {
+        if (isMobileLayout()) {
+            scheduleMobileRespawn(1700);
+            return;
+        }
         isUnlocked = true;
         document.body.classList.remove('playing'); // show system cursor again
         ui.style.display = 'none'; // Hide the bottom UI text
@@ -613,7 +657,8 @@ function explode(head) {
 function triggerExplosion(head) {
     const centerX = head.x + head.size / 2;
     const centerY = head.y + head.size / 2;
-    clickEffects.push(new ClickEffect(centerX, centerY));
+    if (isMobileLayout()) window.pixelTexture?.disturb(centerX, centerY, 1.8, 9);
+    else clickEffects.push(new ClickEffect(centerX, centerY));
 
     const removed = [];
     for (let i = heads.length - 1; i >= 0; i--) {
@@ -621,7 +666,7 @@ function triggerExplosion(head) {
         const tx = target.x + target.size / 2;
         const ty = target.y + target.size / 2;
         const dist = Math.hypot(tx - centerX, ty - centerY);
-        if (dist <= EXPLOSION_RADIUS) {
+        if (dist <= head.size * 2.2) {
             removed.push(target);
             heads.splice(i, 1);
         }
@@ -648,11 +693,19 @@ function triggerSlice(head, sliceAngle) {
         heads.splice(index, 1);
     }
 
+    if (isMobileLayout()) {
+        for (let t = -1; t <= 1; t += 0.25) {
+            window.pixelTexture?.disturb(centerX + Math.cos(sliceAngle) * head.size * t,
+                centerY + Math.sin(sliceAngle) * head.size * t, 0.9, 3);
+        }
+    }
+
     slices.push(new SlicePiece(centerX, centerY, head.size, faceAngle, sliceAngle, 1));
     slices.push(new SlicePiece(centerX, centerY, head.size, faceAngle, sliceAngle, -1));
 }
 
 window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(hero);
 window.addEventListener('scroll', updateButtonPositions); // Scroll might shift relative positions
 window.addEventListener('mousemove', e => handleInput(e, false));
 window.addEventListener('mousedown', e => {
@@ -669,9 +722,16 @@ window.addEventListener('mouseleave', () => {
 window.addEventListener('touchstart', e => {
     pointerDown = true;
     hadSliceSinceDown = false;
+    const touch = e.touches[0];
+    const bounds = canvas.getBoundingClientRect();
+    const x = touch.clientX - bounds.left;
+    const y = touch.clientY - bounds.top;
     touchStart = {
-        x: e.touches[0].clientX,
-        y: e.touches[0].clientY,
+        clientX: touch.clientX,
+        clientY: touch.clientY,
+        x,
+        y,
+        onFace: heads.some(head => head.isHit(x, y)),
         time: performance.now()
     };
     handleInput(e, false);
@@ -683,12 +743,33 @@ window.addEventListener('touchmove', e => {
 // Switch to touchend for clicking
 window.addEventListener('touchend', e => {
     pointerDown = false;
-    touchStart = null;
     handleInput(e, true);
+    touchStart = null;
 }, { passive: false });
 window.addEventListener('touchcancel', () => {
     pointerDown = false;
     touchStart = null;
 }, { passive: true });
 
+// Until the visitor opens the site, CSS keeps everything after the hero out of
+// the layout on phones, so there is nothing to scroll to. The class is set in
+// the document head to avoid a flash of the full page.
+function initMobileLanding() {
+    const root = document.documentElement;
+    if (!root.classList.contains('landing-only')) return;
+    document.querySelectorAll('#pixel-site a[href^="#"]').forEach(link => {
+        link.addEventListener('click', event => {
+            if (!root.classList.contains('landing-only') || !isMobileLayout()) return;
+            event.preventDefault();
+            root.classList.remove('landing-only');
+            // The URL stays clean on purpose: a leftover hash would skip the
+            // landing on the next visit.
+            document.querySelector(link.getAttribute('href')).scrollIntoView({
+                behavior: reducedMotion ? 'auto' : 'smooth'
+            });
+        });
+    });
+}
+
+initMobileLanding();
 init();

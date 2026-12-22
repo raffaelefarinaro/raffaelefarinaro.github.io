@@ -73,16 +73,43 @@ a.project-card:hover {
     padding: 8px 10px;
     font-size: 11px;
     line-height: 1.8;
-    color: #8ff0aa;
-    background: #0c1534;
+    color: #0c1534;
+    background: #8ff0aa;
     border: 2px solid #8ff0aa;
     box-shadow: 2px 2px 0 #000;
 }
-#work, #publications { border-top: 2px solid #8098d2; }
+#work, #publications, #contact { border-top: 2px solid #8098d2; }
+#contact p {
+    max-width: 560px;
+    margin: -16px 0 28px;
+    font: 17px/1.7 system-ui, sans-serif;
+    color: var(--muted-color);
+}
+.contact-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.contact-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    font: 10px/1.5 'Press Start 2P', monospace;
+    color: #fff;
+    text-decoration: none;
+    background: #0c1534;
+    border: 2px solid #fff;
+    box-shadow: 2px 2px 0 #000;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.contact-links a:hover, .contact-links a:focus-visible {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+    background: var(--accent-color);
+    color: #111;
+}
 #publications h2 { line-height: 1.6; text-wrap: balance; font-size: clamp(17px, 3.8vw, 24px); }
 .publication-year {
     display: grid;
-    grid-template-columns: 100px minmax(0, 1fr) 132px;
+    grid-template-columns: 100px minmax(0, 1fr);
     gap: 32px;
     padding: 32px 0;
     font: 16px/1.6 system-ui, sans-serif;
@@ -100,13 +127,11 @@ a.project-card:hover {
 .publication-year p + h4 { margin-top: 28px; }
 .publication-year a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .publication-year a:hover, .publication-year a:focus-visible { color: var(--accent-color); }
-.publication-year img { width: 100%; height: auto; padding: 6px; background: white; }
 @media (max-width: 760px) {
-    .publication-year { grid-template-columns: 1fr 92px; gap: 20px; }
-    .publication-year div { grid-column: 1 / -1; }
-    .publication-year img { grid-area: 1 / 2; width: 72px; justify-self: end; }
-    .publication-year h3 { align-self: center; }
+    .publication-year { grid-template-columns: 1fr; gap: 12px; }
     .publication-year h4 { font-size: 19px; }
+    #contact p { margin-top: -6px; font-size: 16px; }
+    .contact-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .section-intro {
     font: 18px/1.7 system-ui, sans-serif;
@@ -131,7 +156,7 @@ a.project-card:hover {
     transition: transform 120ms ease-out, background 120ms ease-out;
 }
 .work-links a:hover { transform: translate(2px, 2px); box-shadow: none; background: var(--accent-color); color: #111; }
-.work-more { margin-top: 40px; display: flex; }
+.work-more { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 16px; }
 .work-more .pixel-btn { font-size: 11px; }
 @media (max-width: 760px) {
     .project-grid { grid-template-columns: minmax(0, 1fr); }

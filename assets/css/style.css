@@ -43,6 +43,9 @@ a:focus-visible, button:focus-visible {
     user-select: none;
 }
 .hero-content { width: min(100%, 800px); }
+.mobile-face-wrap { display: none; }
+#mobile-face, #pixel-texture { display: none; }
+#mobile-scroll { display: none; }
 #pixel-site h1 {
     font-size: clamp(22px, 3.1vw, 40px);
     line-height: 1.65;
@@ -103,7 +106,7 @@ a:focus-visible, button:focus-visible {
 }
 .game-hint {
     margin-top: 28px;
-    font: 11px/1.8 system-ui, sans-serif;
+    font: 600 13px/1.6 system-ui, sans-serif;
     letter-spacing: 1px;
     color: var(--muted-color);
 }
@@ -136,7 +139,7 @@ a:focus-visible, button:focus-visible {
 }
 #ui.with-nuke { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; }
 .ui-watch { width: 100%; }
-#ui .ui-text { font: 11px/1.5 system-ui, sans-serif; }
+#ui .ui-text { font: 600 14px/1.5 system-ui, sans-serif; }
 .ui-or { color: var(--accent-color); }
 #nuke-btn {
     border: 0;
@@ -179,15 +182,97 @@ a:focus-visible, button:focus-visible {
 .prize-btn { background: var(--accent-color); color: #111; text-shadow: none; }
 #continue-btn { background: var(--surface-color); }
 @media (max-width: 600px) {
-    #pixel-site { padding: 64px 24px 164px; min-height: 720px; }
-    #pixel-site p { line-height: 2; max-width: 340px; }
-    .link-container { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 360px; gap: 12px; }
-    .pixel-btn { font-size: 11px; padding: 14px 10px; }
-    #ui { top: calc(max(100svh, 720px) - 132px); padding: 12px; }
+    html.landing-only, html.landing-only body {
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
+    html.landing-only main > :not(#pixel-site) { display: none; }
+    html.landing-only #pixel-site { height: 100dvh; touch-action: none; }
+    #pixel-site {
+        height: 100svh;
+        min-height: 0;
+        padding: calc(24px + env(safe-area-inset-top)) 20px calc(84px + env(safe-area-inset-bottom));
+        overflow: hidden;
+    }
+    #mobile-scroll {
+        display: inline-flex;
+        position: absolute;
+        left: 50%;
+        bottom: calc(20px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 48px;
+        background: var(--accent-color);
+        color: #111;
+        border: 2px solid #fff;
+        box-shadow: 3px 3px 0 #000;
+        pointer-events: auto;
+    }
+    #mobile-scroll:active {
+        transform: translate(-50%, 2px);
+        box-shadow: 1px 1px 0 #000;
+    }
+    .hero-content { width: 100%; max-width: 420px; }
+    .mobile-face-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 14px;
+    }
+    #mobile-face {
+        display: block;
+        width: clamp(96px, min(40vw, 24svh), 160px);
+        aspect-ratio: 1;
+        image-rendering: pixelated;
+    }
+    #pixel-texture {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: -1;
+        image-rendering: pixelated;
+    }
+    #pixel-site h1 {
+        font-size: clamp(24px, 8vw, 36px);
+        line-height: 1.45;
+        margin-bottom: 14px;
+        text-shadow: 3px 3px 0 #000;
+    }
+    #pixel-site p {
+        font: 600 clamp(10.5px, 3.1vw, 13px)/1.7 system-ui, -apple-system, sans-serif;
+        max-width: 360px;
+        margin: 0 auto 20px;
+        color: #eef3ff;
+        text-shadow: none;
+    }
+    .link-container {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        max-width: 100%;
+        gap: 10px;
+    }
+    .link-container .pixel-btn {
+        grid-column: span 3;
+        min-height: 44px;
+        padding: 10px 4px;
+        font-size: clamp(9px, 2.7vw, 11px);
+    }
+    .link-container .pixel-btn:first-child {
+        grid-column: 1 / -1;
+        min-height: 52px;
+        font-size: clamp(11px, 3.2vw, 13px);
+    }
+    .link-container .secondary-btn, .game-hint, #ui { display: none !important; }
     .banner-content h2 { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    #game-canvas { visibility: hidden; }
+    #game-canvas, #ui.with-nuke, .game-hint { display: none; }
+    #mobile-face { background: url('../face_scared.png') center / contain no-repeat; }
 }
