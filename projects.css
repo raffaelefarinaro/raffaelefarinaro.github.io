@@ -67,17 +67,21 @@ a.project-card:hover {
     color: var(--muted-color);
     overflow-wrap: normal;
 }
-.project-stat {
-    display: inline-block;
-    margin-top: auto;
-    padding: 8px 10px;
-    font-size: 11px;
-    line-height: 1.8;
-    color: #0c1534;
-    background: #8ff0aa;
-    border: 2px solid #8ff0aa;
-    box-shadow: 2px 2px 0 #000;
+.link-container .publications-btn { grid-column: 1 / -1; }
+.project-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-bottom: 12px;
 }
+.project-heading h3, #projects .project-info p { margin: 0; }
+.project-stat {
+    font: 600 15px/1.4 system-ui, sans-serif;
+    color: #8ff0aa;
+    text-wrap: balance;
+}
+.project-stat strong { font-size: 20px; font-weight: 800; }
 #work, #publications, #contact { border-top: 2px solid #8098d2; }
 #contact p {
     max-width: 560px;
